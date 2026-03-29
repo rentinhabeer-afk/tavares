@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+    
+    function isValidReservation(data) {
+      return hasOnlyAllowedFields(['name', 'date', 'time', 'guests', 'createdAt', 'status', 'userId']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.date is string && data.date.size() == 10 &&
+             data.time is string && data.time.size() == 5 &&
+             data.guests is number && data.guests >= 1 && data.guests <= 20 &&
+             data.createdAt is string && data.createdAt.size() <= 30 &&
+             data.status == 'pending' &&
+             data.userId == request.auth.uid;
+    }
+
+    match /reservations/{reservationId} {
+      // Allow authenticated users to create a reservation if the data is valid
+      allow create: if isAuthenticated() && isValidReservation(request.resource.data);
+      
+      // Do not allow public read, update, or delete
+      allow read, update, delete: if false;
+    }
+  }
+}

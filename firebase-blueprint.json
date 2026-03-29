@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "Reservation": {
+      "title": "Reservation",
+      "description": "A table reservation made by a customer.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the customer."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the reservation (YYYY-MM-DD)."
+        },
+        "time": {
+          "type": "string",
+          "description": "Time of the reservation (HH:MM)."
+        },
+        "guests": {
+          "type": "number",
+          "description": "Number of guests."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO 8601 timestamp of when the reservation was created."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the reservation (e.g., pending, confirmed).",
+          "enum": ["pending", "confirmed", "cancelled"]
+        },
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who made the reservation."
+        }
+      },
+      "required": ["name", "date", "time", "guests", "createdAt", "status", "userId"]
+    }
+  },
+  "firestore": {
+    "/reservations/{reservationId}": {
+      "schema": {
+        "$ref": "#/entities/Reservation"
+      },
+      "description": "Stores table reservations."
+    }
+  }
+}
